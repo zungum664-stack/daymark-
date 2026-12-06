@@ -6,7 +6,7 @@ import { CURRENCIES, CURRENCY_KEY, downloadCsv, downloadExcel, getCurrency, type
 
 type Tab = 'today' | 'grow';
 const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
-];
+
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]>(readExpenses);
@@ -435,10 +435,17 @@ function App() {
     </div>
             {notice && <p role="alert" className="storage-notice" data-testid="text-storage-error">{notice}</p>}
           </>
-        ) : <GrowRands />}
-
-        <footer className="page-footer"><span>Made for the everyday bits.</span><span className="footer-rule" /><span>YOUR MONEY, YOUR MOMENT</span></footer>
+                 ) : <GrowRands />}
+        <section className="insight-panel" style={{ marginTop: 14 }}>
+          <span className="section-kicker">ABOUT & PRIVACY</span>
+          <h2 style={{ margin: "2px 0 6px" }}>100% Private. Built for South Africa.</h2>
+          <p className="insight-detail">
+            Daymark saves all your spending, bills, and goals directly on your device—never on an external server. No bank logins or accounts needed. Export a CSV or JSON backup anytime.</p>
+        </section>
       </div>
+<footer className="page-footer"><span>Daymark · Daily Rand Tracker · Data stays on your device</span></footer>
+
+      
 
       <nav style={{position:"fixed",bottom:64,left:0,right:0,zIndex:50,display:"flex",justifyContent:"space-around",padding:"10px",background:"#fff"}} className="bottom-nav" aria-label="Main navigation" data-testid="nav-bottom">
         <button type="button" className={tab === 'today' ? 'active' : ''} onClick={() => setTab('today')} aria-current={tab === 'today' ? 'page' : undefined} data-testid="nav-today"><span className="nav-mark" /><span>Today</span></button>
