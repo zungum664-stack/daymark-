@@ -13,6 +13,9 @@ function App() {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
+    const [smsOpen, setSmsOpen] = useState(false);
+  const [smsText, setSmsText] = useState('');
+
   const [todayKey, setTodayKey] = useState(() => localDateKey(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
   const [tab, setTab] = useState<Tab>('today');
@@ -279,6 +282,59 @@ function App() {
               <input id="date-filter-input" type="date" value={selectedDate} max={todayKey} onChange={(event) => setSelectedDate(event.target.value || todayKey)} data-testid="input-date-filter" />
               {!today && <button type="button" className="text-button" onClick={() => setSelectedDate(todayKey)} data-testid="button-return-today">Back to today</button>}
             </section>
+        {!editing && (
+          <section className="insight-panel" style={{ marginBottom: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <span className="section-kicker">BANK SMS &amp; STATEMENT PASTE</span>
+                <h2 style={{ margin: '2px 0', fontSize: 16 }}>Auto-Fill from Bank Alert</h2>
+              </div>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => { setSmsOpen(!smsOpen); setError(''); }}
+              >
+                {smsOpen ? 'Close' : '+ Paste SMS'}
+              </button>
+            </div>
+            {smsOpen && (
+              <div style={{ marginTop: 10 }}>
+                <textarea
+                  rows={3}
+                  value={smsText}
+                  onChange={(e) => setSmsText(e.target.value)}
+                  placeholder="Paste Capitec, FNB, Standard Bank, or Absa SMS alert here (e.g. Capitec: Purchase R145.50 at Checkers)..."
+                  style={{ width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(128,128,128,0.3)', fontSize: 14 }}
+                />
+                <button
+                  type="button"
+                  className="secondary-button"
+                  style={{ marginTop: 8 }}
+                  onClick={() => {
+                    const amtMatch = smsText.match(/(?:R|ZAR)\s*([0-9]{1,3}(?:[,\s][0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i);
+                    if (!amtMatch) {
+                      setError('Could not find a Rand amount (e.g. R145.50) in that SMS.');
+                      return;
+                    }
+                    const cleanAmt = amtMatch[1].replace(/[\s,]/g, '');
+                    const atMatch = smsText.match(/(?:\bat\b|\bto\b|\bfrom\b|Purchase:|Payment:)\s*([A-Za-z0-9 &*'.-]{2,32})/i);
+                    const merchant = atMatch && atMatch[1]
+                      ? atMatch[1].replace(/\b(?:on|avail|bal|balance|ref|card|acc|account|capitec|fnb|absa|nedbank|standard)\b.*$/i, '').trim()
+                      : 'Bank Card Purchase';
+                    setName(merchant || 'Bank Card Purchase');
+                    setAmount(cleanAmt.replace('.', ','));
+                    setSmsText('');
+                    setSmsOpen(false);
+                    setError('');
+                    setNotice('Filled from SMS! Pick a category and tap Add to today.');
+                  }}
+                >
+                  Extract &amp; Fill Form
+                </button>
+              </div>
+            )}
+          </section>
+        )}
 
             {formVisible && (
               <section className="add-section" aria-labelledby="add-title">
