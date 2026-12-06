@@ -5,7 +5,8 @@ import { ShareReceipt } from './components/ShareReceipt';
 import { CURRENCIES, CURRENCY_KEY, downloadCsv, downloadExcel, getCurrency, type Expense, formatDate, formatRand, localDateKey, normalizeName, QUICK_ADDS, readExpenses, STORAGE_KEY, THEME_KEY } from './lib/expenses';
 
 type Tab = 'today' | 'grow';
-const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Food","Transport","Airtime/Data","Bills","Shopping","Other"];
+const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
+];
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]>(readExpenses);
