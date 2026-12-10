@@ -142,6 +142,70 @@ function App() {
     reader.readAsText(file);
     e.target.value = "";
   }
+    function handleBankCsvUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const lines = String(reader.result || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        let importedCount = 0;
+        let madeTotal = 0;
+        let spentTotal = 0;
+
+        lines.forEach((line, idx) => {
+          if (idx === 0 && /date|description|amount|debit|credit/i.test(line)) return;
+          const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map((c) => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 2) return;
+
+          const nums = cols
+            .map((c) => parseFloat(c.replace(/[^0-9.-]/g, '')))
+            .filter((n) => !Number.isNaN(n) && n !== 0);
+          if (!nums.length) return;
+
+          const rawVal = nums[nums.length - 1];
+          const desc = cols.find((c) => /[a-zA-Z]{3,}/.test(c)) || 'Bank CSV Entry';
+          const isIncome = rawVal > 0 && /credit|deposit|salary|payment received|eft in|\+/i.test(line);
+
+          if (isIncome) {
+            madeTotal += Math.abs(rawVal);
+            commitExpense({
+              id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+              name: `+ Money Made: ${desc}`,
+              amount: 0,
+              createdAt: new Date().toISOString(),
+              dateKey: todayKey
+            });
+          } else {
+            const spendAmt = Math.round((Math.abs(rawVal) + Number.EPSILON) * 100) / 100;
+            spentTotal += spendAmt;
+            commitExpense({
+              id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+              name: desc,
+              amount: spendAmt,
+              createdAt: new Date().toISOString(),
+              dateKey: todayKey
+            });
+          }
+          importedCount += 1;
+        });
+
+        setNotice(
+          importedCount > 0
+            ? `Imported ${importedCount} rows! Spent: ${formatRand(spentTotal, currencyCode)} • Made: +${formatRand(madeTotal, currencyCode)}`
+            : 'No valid transactions found in that CSV.'
+        );
+      } catch {
+        setError('Could not read that bank CSV file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
   function commitExpense(expense: Expense) {
     setCatMap(prev=>{const n={...prev,[expense.id]:category};try{localStorage.setItem(CAT_MAP_KEY,JSON.stringify(n))}catch{}return n;});setExpenses((current)=>[expense,...current]);
     setError('');
@@ -483,7 +547,8 @@ function App() {
   </section>
   <section className="export-section" aria-labelledby="export-title"><div><h2 id="export-title">Keep a copy</h2><p>Download every entry saved on this device.</p></div><div className="export-buttons"><button className="secondary-button" type="button" onClick={() => downloadCsv(expenses)} data-testid="button-export-csv"><Download size={14} />CSV</button><button className="secondary-button" type="button" onClick={() => downloadExcel(expenses)} data-testid="button-export-xlsx"><Download size={14} />Excel</button>
     <button className="secondary-button" type="button" onClick={downloadBackup}><Download size={14} />Backup</button>
-    <label className="secondary-button" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}><Upload size={14} />Restore<input type="file" accept=".json,application/json" onChange={handleRestore} style={{ display: "none" }} /></label>
+    <label className="secondary-button" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}><Upload size={14} />Restore<input type="file" accept=".json,application/json" onChange={handleRestore} style={{ display: "none" }} /></label><label className="secondary-button" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}><Upload size={14} />Import Bank CSV<input type="file" accept=".csv,text/csv" onChange={handleBankCsvUpload} style={{ display: "none" }} /></label>
+
     </div></section>
     <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 12, border: "1px dashed rgba(128,128,128,0.32)", fontSize: 12.5, display: "flex", alignItems: "center", gap: 8, opacity: 0.85 }}>
       <Smartphone size={16} style={{ flexShrink: 0 }} />
