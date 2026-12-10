@@ -6,6 +6,14 @@ import { CURRENCIES, CURRENCY_KEY, downloadCsv, downloadExcel, getCurrency, type
 
 type Tab = 'today' | 'grow';
 const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
+const LANG_KEY = 'daymark_lang_v1';
+const TRANSLATIONS: Record<string, Record<string, string>> = {
+  en: { label: 'EN', note: 'YOUR DAILY MONEY NOTE', sub: 'Keep a gentle eye on where today goes.', spent: 'TODAY, SPENT', thisDay: 'THIS DAY, SPENT', today: 'Today', grow: 'Grow', importCsv: 'Import Bank CSV' },
+  es: { label: 'ES', note: 'TU NOTA DIARIA DE DINERO', sub: 'Mantén un ojo tranquilo en tus gastos de hoy.', spent: 'GASTADO HOY', thisDay: 'GASTADO ESTE DÍA', today: 'Hoy', grow: 'Ahorrar', importCsv: 'Importar CSV Bancario' },
+  de: { label: 'DE', note: 'DEINE TÄGLICHE GELDNOTIZ', sub: 'Behalte deine heutigen Ausgaben entspannt im Blick.', spent: 'HEUTE AUSGEGEBEN', thisDay: 'AN DIESEM TAG', today: 'Heute', grow: 'Sparen', importCsv: 'Bank-CSV importieren' },
+  fr: { label: 'FR', note: 'VOTRE NOTE D’ARGENT QUOTIDIENNE', sub: 'Gardez un œil simple sur vos dépenses du jour.', spent: 'DÉPENSÉ AUJOURD’HUI', thisDay: 'DÉPENSÉ CE JOUR', today: 'Aujourd’hui', grow: 'Épargner', importCsv: 'Importer CSV Bancaire' },
+  zu: { label: 'ZU', note: 'UMBHIDLO WAKHO WEMALI YANSUKU ZONKE', sub: 'Bheka kalula ukuthi imali yakho yanamuhla iya kuphi.', spent: 'OKUSETSHENZISWE NAMUHLA', thisDay: 'OKUSETSHENZISWE NGALOLU SUKU', today: 'Namuhla', grow: 'Yonga', importCsv: 'Faka i-CSV Yasebhange' },
+};
 
 
 function App() {
@@ -15,6 +23,8 @@ function App() {
   const [error, setError] = useState('');
     const [smsOpen, setSmsOpen] = useState(false);
   const [smsText, setSmsText] = useState('');
+  const [lang, setLang] = useState<string>(() => { try { return localStorage.getItem(LANG_KEY) || 'en'; } catch { return 'en'; } });
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const [todayKey, setTodayKey] = useState(() => localDateKey(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
@@ -295,6 +305,9 @@ function App() {
         <div className="top-actions">
           {streakCount > 0 ? <span className="local-note" style={{ fontWeight: 600 }}><Flame size={14} style={{ color: "#ea580c", marginRight: 4 }} />{streakCount}-day streak</span> : <span className="local-note"><span className="local-dot" /> just for today</span>}
           <select aria-label="Choose currency" value={currencyCode} onChange={(e) => { setCurrencyCode(e.target.value); try { localStorage.setItem(CURRENCY_KEY, e.target.value); } catch {} }} style={{ padding: "5px 8px", borderRadius: 999, border: "1px solid rgba(128,128,128,0.35)", background: "transparent", color: "inherit", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{CURRENCIES.map((c) => <option key={c.code} value={c.code} style={{ color: "#111" }}>{c.label}</option>)}</select>
+          <select aria-label="Choose language" value={lang} onChange={(e) => { setLang(e.target.value); try { localStorage.setItem(LANG_KEY, e.target.value); } catch {} }} style={{ padding: "5px 8px", borderRadius: 999, border: "1px solid rgba(128,128,128,0.35)", background: "transparent", color: "inherit", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>{Object.entries(TRANSLATIONS).map(([code, item]) => <option key={code} value={code} style={{ color: "#111" }}>{item.label}</option>)}</select>
+
+
           <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} data-testid="button-theme-toggle">
             {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}<span>{theme === 'light' ? 'Dark' : 'Light'}</span>
           </button>
@@ -305,14 +318,15 @@ function App() {
         {tab === 'today' ? (
           <>
             <section className="intro" aria-labelledby="page-title">
-              <div className="eyebrow"><span className="eyebrow-line" /> YOUR DAILY MONEY NOTE</div>
+              <div className="eyebrow"><span className="eyebrow-line" />  {t.note}</div>
               <h1 id="page-title">Daymark<br /><em>{currencyCode === "ZAR" ? "Daily Rand Tracker" : "Daily Spend Tracker"}</em></h1>
-              <p className="intro-copy">Keep a gentle eye on where today goes.<br className="desktop-break" /> No budgets, no fuss — just your day, accounted for.</p>
+              <p className="intro-copy">{t.sub}.<br className="desktop-break" /> No budgets, no fuss — just your day, accounted for.</p>
             </section>
 
             <section className="today-panel" aria-label="Spending for selected day">
               <div className="summary-top">
-                <div><p className="section-kicker">{today ? 'TODAY, SPENT' : 'THIS DAY, SPENT'}</p>
+                <div><p className="section-kicker">{today ? t.spent : t.thisDay}
+</p>
                   <p className="date-line" data-testid="text-today-date">{formatDate(selectedDate)}</p></div>
                 <div className="day-stamp" aria-hidden="true"><span className="stamp-day">{selectedDate.slice(-2)}</span><span className="stamp-month">{formatDate(selectedDate, { month: 'short' }).toUpperCase()}</span></div>
               </div>
