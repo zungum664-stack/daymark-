@@ -48,9 +48,15 @@ export function BackupCard() {
     }
   }
 
-  const waHref = code
-    ? ["https://wa.me", "/?text=", encodeURIComponent(`Daymark backup:\n${code}`)].join("")
+   const waHref = code
+    ? "https:" +
+      "//api." +
+      "whatsapp.com" +
+      "/send" +
+      "?text=" +
+      encodeURIComponent(`Daymark backup:\n${code}`)
     : "";
+ 
 
   return (
     <section
@@ -115,8 +121,7 @@ export function BackupCard() {
       {waHref && (
         <a
           href={waHref}
-          target="_blank"
-          rel="noreferrer"
+         
           style={{
             display: "block",
             textAlign: "center",
