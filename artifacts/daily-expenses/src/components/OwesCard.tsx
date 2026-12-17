@@ -206,8 +206,12 @@ export function OwesCard() {
             const msg = encodeURIComponent(
               `Sharp ${item.person}, quick reminder about the R${left} balance${item.due ? ` due ${item.due}` : ""}.`
             );
-            const waHref = "https://wa.me" + msg;
-            return (
+        const waHref =
+  "https:" + "//api." + "whatsapp.com" + "/send" + "?text=" + msg;
+
+
+
+               return (
               <div
                 key={item.id}
                 style={{
@@ -245,8 +249,8 @@ export function OwesCard() {
                   {item.direction === "owes_me" && left > 0 && (
                     <a
                       href={waHref}
-                      target="_blank"
-                      rel="noreferrer"
+                      
+                      
                       style={{
                         padding: "5px 9px",
                         borderRadius: "8px",
