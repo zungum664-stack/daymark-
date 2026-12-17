@@ -11,6 +11,17 @@ type DebtItem = {
 
 const STORAGE_KEY = "daymark_owes_v1";
 
+const inputStyle = {
+  width: "100%",
+  minWidth: 0,
+  boxSizing: "border-box" as const,
+  padding: "10px",
+  borderRadius: "10px",
+  border: "1px solid rgba(255,255,255,0.25)",
+  background: "rgba(0,0,0,0.22)",
+  color: "#fff",
+};
+
 export function OwesCard() {
   const [items, setItems] = useState<DebtItem[]>([]);
   const [direction, setDirection] = useState<"owes_me" | "i_owe">("owes_me");
@@ -87,6 +98,8 @@ export function OwesCard() {
   return (
     <section
       style={{
+        boxSizing: "border-box",
+        overflow: "hidden",
         padding: "18px",
         margin: "12px 0",
         borderRadius: "16px",
@@ -109,6 +122,7 @@ export function OwesCard() {
             onClick={() => setDirection(mode)}
             style={{
               flex: 1,
+              minWidth: 0,
               padding: "8px",
               borderRadius: "10px",
               border: "1px solid rgba(255,255,255,0.28)",
@@ -129,29 +143,22 @@ export function OwesCard() {
           placeholder="Name (e.g. Thandi)"
           value={person}
           onChange={(e) => setPerson(e.target.value)}
-          style={{
-            padding: "10px",
-            borderRadius: "10px",
-            border: "1px solid rgba(255,255,255,0.25)",
-            background: "rgba(0,0,0,0.22)",
-            color: "#fff",
-          }}
+          style={inputStyle}
         />
-        <div style={{ display: "flex", gap: "8px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "8px",
+          }}
+        >
           <input
             type="number"
             inputMode="decimal"
             placeholder="Total R (250)"
             value={total}
             onChange={(e) => setTotal(e.target.value)}
-            style={{
-              flex: 1,
-              padding: "10px",
-              borderRadius: "10px",
-              border: "1px solid rgba(255,255,255,0.25)",
-              background: "rgba(0,0,0,0.22)",
-              color: "#fff",
-            }}
+            style={inputStyle}
           />
           <input
             type="number"
@@ -159,14 +166,7 @@ export function OwesCard() {
             placeholder="Paid R (100)"
             value={paid}
             onChange={(e) => setPaid(e.target.value)}
-            style={{
-              flex: 1,
-              padding: "10px",
-              borderRadius: "10px",
-              border: "1px solid rgba(255,255,255,0.25)",
-              background: "rgba(0,0,0,0.22)",
-              color: "#fff",
-            }}
+            style={inputStyle}
           />
         </div>
         <input
@@ -174,17 +174,13 @@ export function OwesCard() {
           placeholder="Due (optional, e.g. Friday)"
           value={due}
           onChange={(e) => setDue(e.target.value)}
-          style={{
-            padding: "10px",
-            borderRadius: "10px",
-            border: "1px solid rgba(255,255,255,0.25)",
-            background: "rgba(0,0,0,0.22)",
-            color: "#fff",
-          }}
+          style={inputStyle}
         />
         <button
           type="submit"
           style={{
+            width: "100%",
+            boxSizing: "border-box",
             padding: "10px",
             borderRadius: "10px",
             border: "none",
@@ -210,6 +206,7 @@ export function OwesCard() {
             const msg = encodeURIComponent(
               `Sharp ${item.person}, quick reminder about the R${left} balance${item.due ? ` due ${item.due}` : ""}.`
             );
+            const waHref = "https://wa.me" + msg;
             return (
               <div
                 key={item.id}
@@ -247,7 +244,7 @@ export function OwesCard() {
                   )}
                   {item.direction === "owes_me" && left > 0 && (
                     <a
-                      href={`https://wa.me{msg}`}
+                      href={waHref}
                       target="_blank"
                       rel="noreferrer"
                       style={{
