@@ -204,8 +204,9 @@ export function OwesCard() {
           {items.map((item) => {
             const left = Math.max(0, item.total - item.paid);
             const msg = encodeURIComponent(
-              `Sharp ${item.person}, quick reminder about the R${left} balance${item.due ? ` due ${item.due}` : ""}.`
-            );
+  `Sharp ${item.person}, quick reminder about the R${left} balance${item.due ? ` due ${item.due}` : ""}. (Sent via Daymark: https://daymark-vert.vercel.app)`
+);
+
         const waHref =
   "https:" + "//api." + "whatsapp.com" + "/send" + "?text=" + msg;
 
