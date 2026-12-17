@@ -323,7 +323,8 @@ function App() {
             <section className="intro" aria-labelledby="page-title">
               <div className="eyebrow"><span className="eyebrow-line" />  {t.note}</div>
               <h1 id="page-title">Daymark<br /><em>{currencyCode === "ZAR" ? "Daily Rand Tracker" : "Daily Spend Tracker"}</em></h1>
-              <p className="intro-copy">{t.sub}.<br className="desktop-break" /> No budgets, no fuss — just your day, accounted for.</p>
+              <p className="intro-copy">Survive until payday. Track taxi, airtime &amp; cash in Rands. No bank login.</p>
+
             </section>
 
             <section className="today-panel" aria-label="Spending for selected day">
