@@ -31,6 +31,7 @@ export function PaydayCard() {
   const [quickText, setQuickText] = useState("");
   const [quickError, setQuickError] = useState("");
   const [entries, setEntries] = useState<QuickEntry[]>([]);
+  const [isDemo, setIsDemo] = useState(false);
 
   useEffect(() => {
     try {
@@ -49,6 +50,35 @@ export function PaydayCard() {
       );
     } catch {}
   }, [cash, payday, entries]);
+
+  function loadDemoData() {
+    const demoDate = new Date();
+    demoDate.setDate(demoDate.getDate() + 16);
+    setCash("1200");
+    setPayday(demoDate.toISOString().split("T")[0]);
+    setEntries([
+      { id: "demo-1", label: "Taxi", amount: 25 },
+      { id: "demo-2", label: "Airtime", amount: 29 },
+      { id: "demo-3", label: "Kota", amount: 35 },
+    ]);
+    setIsDemo(true);
+    setQuickError("");
+  }
+
+  function resetAll() {
+    setCash("");
+    setPayday("");
+    setEntries([]);
+    setIsDemo(false);
+    setQuickError("");
+    try {
+      localStorage.removeItem("daymark_payday");
+    } catch {}
+  }
+
+  function undoLastEntry() {
+    setEntries((prev) => prev.slice(1));
+  }
 
   function addEntry(label: string, amount: number) {
     setEntries((prev) => [
@@ -94,6 +124,8 @@ export function PaydayCard() {
     dailyText = `R${perDay} / day max (${daysLeft} ${daysLeft === 1 ? "day" : "days"} left)`;
   }
 
+  const isEmpty = !cash && !payday && entries.length === 0;
+
   return (
     <section
       style={{
@@ -106,9 +138,55 @@ export function PaydayCard() {
         color: "#f7f4ec",
       }}
     >
-      <h1 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "4px" }}>
-        Survive until payday.
-      </h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: "8px",
+          marginBottom: "4px",
+        }}
+      >
+        <h1 style={{ fontSize: "20px", fontWeight: 700, margin: 0 }}>
+          Survive until payday.
+        </h1>
+
+        {isEmpty ? (
+          <button
+            type="button"
+            onClick={loadDemoData}
+            style={{
+              padding: "5px 10px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.35)",
+              background: "#ea580c",
+              color: "#fff",
+              fontSize: "11px",
+              fontWeight: 700,
+              whiteSpace: "nowrap",
+            }}
+          >
+            Try Demo
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={resetAll}
+            style={{
+              padding: "5px 10px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.25)",
+              background: "rgba(0,0,0,0.25)",
+              color: "#f7f4ec",
+              fontSize: "11px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {isDemo ? "Clear Demo" : "Reset"}
+          </button>
+        )}
+      </div>
+
       <p style={{ fontSize: "13px", opacity: 0.85, marginBottom: "12px" }}>
         Track taxi, airtime &amp; cash in Rands. No bank login.
       </p>
@@ -121,7 +199,10 @@ export function PaydayCard() {
             inputMode="decimal"
             placeholder="620"
             value={cash}
-            onChange={(e) => setCash(e.target.value)}
+            onChange={(e) => {
+              setCash(e.target.value);
+              setIsDemo(false);
+            }}
             style={inputStyle}
           />
         </label>
@@ -131,7 +212,10 @@ export function PaydayCard() {
           <input
             type="date"
             value={payday}
-            onChange={(e) => setPayday(e.target.value)}
+            onChange={(e) => {
+              setPayday(e.target.value);
+              setIsDemo(false);
+            }}
             style={inputStyle}
           />
         </label>
@@ -141,8 +225,35 @@ export function PaydayCard() {
         {dailyText}
       </div>
       {remaining !== null && (
-        <div style={{ fontSize: "13px", opacity: 0.8, marginBottom: "12px" }}>
-          R{remaining.toFixed(0)} left after R{loggedTotal.toFixed(0)} quick-logged
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontSize: "13px",
+            opacity: 0.85,
+            marginBottom: "12px",
+          }}
+        >
+          <span>
+            R{remaining.toFixed(0)} left after R{loggedTotal.toFixed(0)} quick-logged
+          </span>
+          {entries.length > 0 && (
+            <button
+              type="button"
+              onClick={undoLastEntry}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "#fed7aa",
+                fontSize: "12px",
+                textDecoration: "underline",
+                padding: 0,
+              }}
+            >
+              Undo last
+            </button>
+          )}
         </div>
       )}
 
