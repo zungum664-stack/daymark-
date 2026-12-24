@@ -6,8 +6,8 @@ import { CURRENCIES, CURRENCY_KEY, downloadCsv, downloadExcel, getCurrency, type
 import { PaydayCard } from './components/PaydayCard';
 import { OwesCard } from './components/OwesCard';
 import { BackupCard } from './components/BackupCard';
-type Tab = 'today' | 'grow';
-const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
+type Tab = 'today' | 'tools' | 'grow';
+BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
 const LANG_KEY = 'daymark_lang_v1';
 const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: { label: 'EN', note: 'YOUR DAILY MONEY NOTE', sub: 'Keep a gentle eye on where today goes.', spent: 'TODAY, SPENT', thisDay: 'THIS DAY, SPENT', today: 'Today', grow: 'Grow', importCsv: 'Import Bank CSV' },
@@ -316,11 +316,15 @@ function App() {
         </div>
       </header>
 
-      <div className="content-wrap">
-                <PaydayCard />
-        <OwesCard />
-<BackupCard />
-        {tab === 'today' ? (
+            <div className="content-wrap" style={{ paddingBottom: 90 }}>
+        {tab === 'tools' ? (
+          <>
+            <PaydayCard />
+            <OwesCard />
+            <BackupCard />
+          </>
+        ) : tab === 'today' ? (
+
           <>
             <section className="intro" aria-labelledby="page-title">
               <div className="eyebrow"><span className="eyebrow-line" />  {t.note}</div>
@@ -588,10 +592,12 @@ function App() {
 
       
 
-      <nav style={{position:"fixed",bottom:64,left:0,right:0,zIndex:50,display:"flex",justifyContent:"space-around",padding:"10px",background:"#fff"}} className="bottom-nav" aria-label="Main navigation" data-testid="nav-bottom">
+           <nav style={{position:"fixed",bottom:0,left:0,right:0,zIndex:50,display:"flex",justifyContent:"space-around",padding:"12px 10px",borderTop:"1px solid rgba(128,128,128,0.2)",background:theme==="dark"?"#18181b":"#faf8f5"}} className="bottom-nav" aria-label="Main navigation" data-testid="nav-bottom">
         <button type="button" className={tab === 'today' ? 'active' : ''} onClick={() => setTab('today')} aria-current={tab === 'today' ? 'page' : undefined} data-testid="nav-today"><span className="nav-mark" /><span>Today</span></button>
+        <button type="button" className={tab === 'tools' ? 'active' : ''} onClick={() => setTab('tools')} aria-current={tab === 'tools' ? 'page' : undefined} data-testid="nav-tools"><ReceiptText size={16} /><span>Payday &amp; Owes</span></button>
         <button type="button" className={tab === 'grow' ? 'active' : ''} onClick={() => setTab('grow')} aria-current={tab === 'grow' ? 'page' : undefined} data-testid="nav-grow-rands"><TrendingUp size={16} /><span>{currencyCode === "ZAR" ? "Grow Rands" : "Grow Money"}</span></button>
       </nav>
+ 
       {shareOpen && <ShareReceipt dateKey={selectedDate} expenses={selectedExpenses} total={selectedTotal} streak={streakCount} budget={dailyBudget} categories={catMap} onClose={() => setShareOpen(false)} />}
     </main>
   );
