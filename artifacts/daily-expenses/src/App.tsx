@@ -7,7 +7,7 @@ import { PaydayCard } from './components/PaydayCard';
 import { OwesCard } from './components/OwesCard';
 import { BackupCard } from './components/BackupCard';
 type Tab = 'today' | 'tools' | 'grow';
-BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
+const BUDGET_KEY="daymark_daily_budget_v1",CAT_MAP_KEY="daymark_cats_v1",CUSTOM_QUICK_KEY="daymark_custom_quick_v1",CATEGORIES=["Airtime & Data","Load-Shedding / Solar","Stokvel","Petrol / e-Tolls","Medical Aid","Food","Bills","Shopping","Other"];
 const LANG_KEY = 'daymark_lang_v1';
 const TRANSLATIONS: Record<string, Record<string, string>> = {
   en: { label: 'EN', note: 'YOUR DAILY MONEY NOTE', sub: 'Keep a gentle eye on where today goes.', spent: 'TODAY, SPENT', thisDay: 'THIS DAY, SPENT', today: 'Today', grow: 'Grow', importCsv: 'Import Bank CSV' },
